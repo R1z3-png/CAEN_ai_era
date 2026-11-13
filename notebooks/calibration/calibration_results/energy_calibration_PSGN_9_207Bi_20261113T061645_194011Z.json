@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "artifact_type": "energy_calibration",
+  "created_at_utc": "2026-11-13T06:16:45.193756+00:00",
+  "input_peaks_json": "C:\\Users\\User\\PycharmProjects\\CAEN_ai_era\\notebooks\\calibration\\calibration_results\\compton_edges_PSGN_9_207Bi_20261113T061331_452081Z.json",
+  "method": "scipy.odr",
+  "source": "PSGN_9_207Bi",
+  "source_filename": "PSGN_9_207Bi",
+  "point_order": "ascending_channel",
+  "formula": "E_keV = k * channel + b",
+  "energy_unit": "keV",
+  "k": 4.9837061532034,
+  "b": -268.64622484705046,
+  "k_std_error": 0.9566657145396374,
+  "b_std_error": 220.6808918440935,
+  "uncertainty": "1_sigma",
+  "covariance_order": [
+    "k",
+    "b"
+  ],
+  "covariance": [
+    [
+      0.9152092893756351,
+      -183.0119728621773
+    ],
+    [
+      -183.0119728621773,
+      48700.0560251045
+    ]
+  ],
+  "residual_variance": 14921.546437179626,
+  "odr_stop_reason": [
+    "Sum of squares convergence"
+  ],
+  "N_CHANNELS": 2048,
+  "charge_to_channel": {
+    "Q_min": 2174.0,
+    "Q_max": 640000.0
+  },
+  "points": [
+    {
+      "fit_left": 119.0,
+      "fit_right": 172.0,
+      "channel": 149.56886129764302,
+      "channel_std_error": 0.09802262721027964,
+      "channel_ci_half_width": 0.19708770130263104,
+      "confidence_level": 0.95,
+      "dof": 48,
+      "parameters": [
+        -0.0011115411865994563,
+        -0.0016594137728254447,
+        149.56886129764302,
+        11.520555414118107,
+        14.423240960256248
+      ],
+      "covariance": [
+        [
+          7.294130451430753e-11,
+          -6.451895053268869e-11,
+          3.241656459899197e-07,
+          8.492083030982965e-07,
+          2.4853207837622465e-07
+        ],
+        [
+          -6.451895053268869e-11,
+          7.046119314726217e-11,
+          -3.267937798014447e-07,
+          -7.188679745094412e-07,
+          -7.389004007529265e-08
+        ],
+        [
+          3.241656459899197e-07,
+          -3.2679377980144476e-07,
+          0.009608435445205456,
+          0.009772748474107928,
+          -0.00669294733619776
+        ],
+        [
+          8.492083030982965e-07,
+          -7.188679745094412e-07,
+          0.009772748474107928,
+          0.015779560537332503,
+          -0.002329602881494039
+        ],
+        [
+          2.4853207837622465e-07,
+          -7.389004007529265e-08,
+          -0.00669294733619776,
+          -0.0023296028814940393,
+          0.011677575374605459
+        ]
+      ],
+      "source": "PSGN_9_207Bi",
+      "peak_label": "",
+      "processing": {
+        "input_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_207Bi_300sec_730V\\UNFILTERED\\Data_CH0@DT5730SB_14307_PSGN9_207Bi_300sec_730V.CSV",
+        "input_kind": "caen_waveforms",
+        "source": "PSGN_9_207Bi",
+        "sep": ";",
+        "skiprows": 1,
+        "num_signals": 0,
+        "N_CHANNELS": 2048,
+        "smoothing_sigma": 11,
+        "charge_to_channel": {
+          "Q_min": 2174,
+          "Q_max": 640000
+        },
+        "waveform_processing": {
+          "polarity": false,
+          "growth_start_idx": 36,
+          "integration_start_idx": 41,
+          "integration_offset": 5,
+          "manual_integration": false,
+          "baseline_stop_idx": 31,
+          "integration_end": "end_of_signal",
+          "amplitude_low_threshold": 0,
+          "amplitude_high_threshold": 0
+        }
+      },
+      "energy_keV": 393.31
+    },
+    {
+      "fit_left": 180.0,
+      "fit_right": 214.0,
+      "channel": 184.22999587469272,
+      "channel_std_error": 0.350436467759959,
+      "channel_ci_half_width": 0.7167230515469498,
+      "confidence_level": 0.95,
+      "dof": 29,
+      "parameters": [
+        -7.495537049752929e-05,
+        -0.0013119619412214963,
+        184.22999587469272,
+        7901.971830614845,
+        17.026563361799084
+      ],
+      "covariance": [
+        [
+          1.375862866270757e-09,
+          -1.4265967796493508e-09,
+          -9.64398337452854e-06,
+          2.5188796814235572e-14,
+          2.227560169164185e-05
+        ],
+        [
+          -1.4265967796493506e-09,
+          1.498234306733515e-09,
+          1.070615616146905e-05,
+          -2.695058746022329e-14,
+          -2.3496348810774423e-05
+        ],
+        [
+          -9.643983374528538e-06,
+          1.070615616146905e-05,
+          0.1228057179360768,
+          -2.485634764271781e-10,
+          -0.19576759895267812
+        ],
+        [
+          2.5188796814235572e-14,
+          -2.6950587460223295e-14,
+          -2.485634764271781e-10,
+          5.577824307049009e-19,
+          4.6281337212381165e-10
+        ],
+        [
+          2.227560169164185e-05,
+          -2.3496348810774423e-05,
+          -0.19576759895267812,
+          4.628133721238116e-10,
+          0.3931282070084499
+        ]
+      ],
+      "source": "PSGN_9_207Bi",
+      "peak_label": "",
+      "processing": {
+        "input_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_207Bi_300sec_730V\\UNFILTERED\\Data_CH0@DT5730SB_14307_PSGN9_207Bi_300sec_730V.CSV",
+        "input_kind": "caen_waveforms",
+        "source": "PSGN_9_207Bi",
+        "sep": ";",
+        "skiprows": 1,
+        "num_signals": 0,
+        "N_CHANNELS": 2048,
+        "smoothing_sigma": 11,
+        "charge_to_channel": {
+          "Q_min": 2174,
+          "Q_max": 640000
+        },
+        "waveform_processing": {
+          "polarity": false,
+          "growth_start_idx": 36,
+          "integration_start_idx": 41,
+          "integration_offset": 5,
+          "manual_integration": false,
+          "baseline_stop_idx": 31,
+          "integration_end": "end_of_signal",
+          "amplitude_low_threshold": 0,
+          "amplitude_high_threshold": 0
+        }
+      },
+      "energy_keV": 857.64
+    },
+    {
+      "fit_left": 303.0,
+      "fit_right": 350.0,
+      "channel": 327.3592202575363,
+      "channel_std_error": 0.46369141618447973,
+      "channel_ci_half_width": 0.9357671627558706,
+      "confidence_level": 0.95,
+      "dof": 42,
+      "parameters": [
+        2.6811218603488357e-05,
+        -0.0001441922242882454,
+        327.3592202575363,
+        21.472788632282505,
+        10.321267066135063
+      ],
+      "covariance": [
+        [
+          3.492750100175705e-11,
+          -3.3523052599558734e-11,
+          -1.5638104488295813e-06,
+          1.7625452577352642e-06,
+          3.748971669604037e-06
+        ],
+        [
+          -3.3523052599558734e-11,
+          3.353505548921307e-11,
+          1.603760888808385e-06,
+          -1.272673504901972e-06,
+          -3.6096437841204995e-06
+        ],
+        [
+          -1.5638104488295813e-06,
+          1.603760888808385e-06,
+          0.2150097294431684,
+          0.11216973695692442,
+          -0.27573937706387047
+        ],
+        [
+          1.7625452577352642e-06,
+          -1.272673504901972e-06,
+          0.11216973695692442,
+          0.5245981455882679,
+          0.06133985852144425
+        ],
+        [
+          3.748971669604037e-06,
+          -3.6096437841205e-06,
+          -0.27573937706387047,
+          0.06133985852144425,
+          0.5017640831017601
+        ]
+      ],
+      "source": "PSGN_9_207Bi",
+      "peak_label": "",
+      "processing": {
+        "input_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_207Bi_300sec_730V\\UNFILTERED\\Data_CH0@DT5730SB_14307_PSGN9_207Bi_300sec_730V.CSV",
+        "input_kind": "caen_waveforms",
+        "source": "PSGN_9_207Bi",
+        "sep": ";",
+        "skiprows": 1,
+        "num_signals": 0,
+        "N_CHANNELS": 2048,
+        "smoothing_sigma": 11,
+        "charge_to_channel": {
+          "Q_min": 2174,
+          "Q_max": 640000
+        },
+        "waveform_processing": {
+          "polarity": false,
+          "growth_start_idx": 36,
+          "integration_start_idx": 41,
+          "integration_offset": 5,
+          "manual_integration": false,
+          "baseline_stop_idx": 31,
+          "integration_end": "end_of_signal",
+          "amplitude_low_threshold": 0,
+          "amplitude_high_threshold": 0
+        }
+      },
+      "energy_keV": 1546.95
+    },
+    {
+      "fit_left": 1000.0,
+      "fit_right": 1040.0,
+      "channel": 1013.9634806885999,
+      "channel_std_error": 1.374800484458887,
+      "channel_ci_half_width": 2.790993363262399,
+      "confidence_level": 0.95,
+      "dof": 35,
+      "parameters": [
+        4.434317043821276e-05,
+        -5.4267761703635245e-05,
+        1013.9634806885999,
+        32.348920770144915,
+        70.48338825827122
+      ],
+      "covariance": [
+        [
+          1.2057950932300024e-07,
+          -1.2054776010675623e-07,
+          0.0001901162564007549,
+          0.037932134968827136,
+          0.0801601186895324
+        ],
+        [
+          -1.2054776010675623e-07,
+          1.2051603735995128e-07,
+          -0.00019008739759928092,
+          -0.037922114818126886,
+          -0.08013865985077566
+        ],
+        [
+          0.0001901162564007549,
+          -0.00019008739759928086,
+          1.8900763720683906,
+          64.1951186439796,
+          120.73941558492253
+        ],
+        [
+          0.03793213496882713,
+          -0.03792211481812688,
+          64.19511864397958,
+          11946.462557678058,
+          25202.753434761064
+        ],
+        [
+          0.08016011868953239,
+          -0.08013865985077566,
+          120.73941558492253,
+          25202.753434761064,
+          53319.60761140653
+        ]
+      ],
+      "source": "PSGN_9_207Bi",
+      "peak_label": "",
+      "processing": {
+        "input_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_PuBe_300sec_730V\\0_10000_3sigma_gammas.csv",
+        "input_kind": "prepared_waveforms",
+        "source": "PSGN_9_207Bi",
+        "sep": ";",
+        "skiprows": 1,
+        "num_signals": 0,
+        "N_CHANNELS": 2048,
+        "smoothing_sigma": 11,
+        "charge_to_channel": {
+          "Q_min": 2174,
+          "Q_max": 640000
+        },
+        "waveform_processing": {
+          "polarity": false,
+          "growth_start_idx": 20,
+          "integration_start_idx": 25,
+          "integration_offset": 5,
+          "manual_integration": false,
+          "baseline_stop_idx": null,
+          "integration_end": "end_of_signal",
+          "amplitude_low_threshold": 0,
+          "amplitude_high_threshold": 0
+        }
+      },
+      "energy_keV": 4158.52
+    }
+  ]
+}
