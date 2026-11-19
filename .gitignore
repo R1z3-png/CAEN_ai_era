@@ -1,0 +1,5 @@
+__pycache__/
+*.py[cod]
+
+# Generated training datasets exceed GitHub's regular file size limit.
+/notebooks/preprocessing/preprocessing_new_outputs/

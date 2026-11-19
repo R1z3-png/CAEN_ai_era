@@ -96,8 +96,6 @@ def make_dataset(
     y: np.ndarray,
     energy: np.ndarray,
     psd: np.ndarray,
-    calibration: dict[str, Any],
-    calibration_path: Path | str,
     features: pd.DataFrame | None = None,
     preprocessing: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
@@ -110,8 +108,6 @@ def make_dataset(
         "energy": energy[indices].astype(np.float32),
         "PSD": psd[indices].astype(np.float32),
         "original_indices": indices,
-        "calibration": calibration,
-        "calibration_path": str(calibration_path),
         "normalization": {"method": "row_max", "enabled": True, "zero_row_replacement": 1.0},
         "preprocessing": preprocessing or {},
     }

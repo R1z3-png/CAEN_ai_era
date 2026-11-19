@@ -1,0 +1,33 @@
+{
+  "evaluated_at_utc": "2026-11-19T13:03:10.467905+00:00",
+  "model_path": "C:\\Users\\User\\PycharmProjects\\CAEN_ai_era\\models\\mlp\\raw\\model_mlp.joblib",
+  "model_sha256": "966494911660d4951c97b03edfc0d3a2b94758749702032619aa1accc9b734d5",
+  "gamma_csv_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_207Bi_300sec_730V\\UNFILTERED\\Data_CH0@DT5730SB_14307_PSGN9_207Bi_300sec_730V.CSV",
+  "gamma_csv_sha256": "aa29b5b6aecc0628edb3098b1fe7fd03f636314c028ed52eb31b824e49288ea8",
+  "assumed_true_class": "gamma",
+  "num_signals_limit": null,
+  "csv": {
+    "header": null,
+    "sep": ";",
+    "skiprows": 1,
+    "start_column": 7
+  },
+  "signal_preprocessing": {
+    "integration_start_idx": 41,
+    "baseline_gap": 10,
+    "polarity": false,
+    "clip_negative_to_zero": true,
+    "normalization": {
+      "method": "row_max",
+      "enabled": true,
+      "zero_row_replacement": 1.0
+    }
+  },
+  "selection": "all read events; no energy, PSD or IQR cuts",
+  "checked_gamma_count": 34979,
+  "predicted_gamma_count": 34837,
+  "false_neutron_count": 142,
+  "false_neutron_fraction": 0.00405957860430544,
+  "zero_signal_count_included": 0,
+  "neutron_sensitivity": null
+}
