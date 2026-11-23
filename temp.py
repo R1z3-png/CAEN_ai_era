@@ -1,4 +1,4 @@
-"""Объединение CSV с одной строкой заголовка без изменения формата данных."""
+"""Объединение CSV: заголовок есть только в первом выбранном файле."""
 
 from pathlib import Path
 import tkinter as tk
@@ -6,29 +6,17 @@ from tkinter import filedialog, messagebox
 
 
 def merge_csv_files(file_paths):
-    """Дописывает строки файлов по порядку; заголовок сохраняется один раз."""
+    """Последующие файлы без заголовка дописываются целиком, по порядку."""
     paths = [Path(path) for path in file_paths]
     if not paths:
         raise ValueError("Не выбраны CSV-файлы.")
 
-    headers = []
-    for path in paths:
-        with path.open("rb") as source:
-            header = source.readline()
-        if not header:
-            raise ValueError(f"Пустой файл: {path}")
-        headers.append(header)
-
-    # UTF-8 BOM допускается в начале каждого входного файла.
-    def normalized_header(header):
-        return header.removeprefix(b"\xef\xbb\xbf").rstrip(b"\r\n")
-
-    for path, header in zip(paths[1:], headers[1:]):
-        if normalized_header(header) != normalized_header(headers[0]):
-            raise ValueError(f"Столбцы или разделитель отличаются от первого файла: {path}")
-
-    newline = b"\r\n" if headers[0].endswith(b"\r\n") else b"\n"
     first = paths[0]
+    with first.open("rb") as source:
+        header = source.readline()
+    if not header:
+        raise ValueError(f"Первый файл пуст: {first}")
+    newline = b"\r\n" if header.endswith(b"\r\n") else b"\n"
     suffix = 1
     while True:
         ending = "_merged" if suffix == 1 else f"_merged_{suffix}"
@@ -41,12 +29,13 @@ def merge_csv_files(file_paths):
 
     try:
         with output:
-            output.write(headers[0])
-            last_byte = headers[0][-1:]
-            for path in paths:
+            last_byte = b"\n"
+            for index, path in enumerate(paths):
                 with path.open("rb") as source:
-                    source.readline()  # Заголовок уже взят из первого файла.
                     chunk = source.read(1024 * 1024)
+                    if index > 0:
+                        # BOM — признак кодировки файла, а не часть первой строки данных.
+                        chunk = chunk.removeprefix(b"\xef\xbb\xbf")
                     if chunk and last_byte not in (b"\n", b"\r"):
                         output.write(newline)
                     while chunk:
