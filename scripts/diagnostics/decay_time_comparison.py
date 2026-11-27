@@ -7,7 +7,9 @@ CSV: разделитель ';', без заголовка, строка = со�
 последние два столбца (энергия, PSD) исключаются, как в экспорте
 classic_2_window. Для CSV только с отсчётами задайте --metadata-columns 0.
 Сигналы уже должны иметь вычтенный baseline и положительную полярность.
-Дополнительная фильтрация, нормировка и обрезка амплитуд не выполняются.
+Для расчёта дополнительная фильтрация, нормировка и обрезка не выполняются.
+После отчёта показывается пара сигналов в общих осях: время в нс,
+амплитуда каждого сигнала нормирована на собственный максимум.
 
 Для каждого события tau = t(Amax/e) - t(Amax): первое пересечение после
 глобального максимума, линейная интерполяция между соседними отсчётами.
@@ -125,6 +127,34 @@ def choose_file(title):
     return path
 
 
+def plot_signal_pair(neutron_signals, gamma_signals, dt_ns):
+    """Первые конечные сигналы с положительным максимумом, без сдвига по времени."""
+    import matplotlib.pyplot as plt
+
+    selected = []
+    for label, signals in [("Нейтрон", neutron_signals), ("Гамма-квант", gamma_signals)]:
+        for row_idx, signal in enumerate(signals):
+            if np.isfinite(signal).all() and np.max(signal) > 0:
+                selected.append((label, row_idx, signal))
+                break
+        else:
+            print(f"График пары не построен: нет пригодного для отображения сигнала ({label}).")
+            return
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    for label, row_idx, signal in selected:
+        time_ns = np.arange(signal.size) * dt_ns
+        ax.plot(time_ns, signal / np.max(signal), label=label)
+        print(f"График: {label}, строка CSV {row_idx + 1}.")
+    ax.set_xlabel("Время, нс")
+    ax.set_ylabel("Нормированная амплитуда, A / Amax")
+    ax.set_title("Профили нейтронного и гамма-сигналов")
+    ax.grid(True, alpha=0.35)
+    ax.legend()
+    fig.tight_layout()
+    plt.show()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -152,6 +182,7 @@ def main():
         for label, path, signals in [("Нейтроны", neutron_path, neutron_signals),
                                      ("Гамма-кванты", gamma_path, gamma_signals)]:
             print_report(label, path, signals, analyze_signals(signals, dt_ns))
+        plot_signal_pair(neutron_signals, gamma_signals, dt_ns)
     except (ValueError, OSError, pd.errors.ParserError, EOFError) as exc:
         parser.exit(1, f"Ошибка: {exc}\n")
 
