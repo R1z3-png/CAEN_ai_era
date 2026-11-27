@@ -10,6 +10,8 @@ classic_2_window. Для CSV только с отсчётами задайте -
 Для расчёта дополнительная фильтрация, нормировка и обрезка не выполняются.
 После отчёта показывается пара сигналов в общих осях: время в нс,
 амплитуда каждого сигнала нормирована на собственный максимум.
+Индекс пары задаётся через --pair-index (с нуля, одинаковый для обоих
+файлов) либо вводится перед построением. Пустой ввод — автоматический выбор.
 
 Для каждого события tau = t(Amax/e) - t(Amax): первое пересечение после
 глобального максимума, линейная интерполяция между соседними отсчётами.
@@ -127,12 +129,22 @@ def choose_file(title):
     return path
 
 
-def plot_signal_pair(neutron_signals, gamma_signals, dt_ns):
-    """Первые конечные сигналы с положительным максимумом, без сдвига по времени."""
+def plot_signal_pair(neutron_signals, gamma_signals, dt_ns, pair_index=None):
+    """Выбранная пара или первые пригодные сигналы, без сдвига по времени."""
     import matplotlib.pyplot as plt
 
     selected = []
     for label, signals in [("Нейтрон", neutron_signals), ("Гамма-квант", gamma_signals)]:
+        if pair_index is not None:
+            if not 0 <= pair_index < len(signals):
+                raise ValueError(f"{label}: индекс пары {pair_index} вне диапазона "
+                                 f"0..{len(signals) - 1}.")
+            signal = signals[pair_index]
+            if not np.isfinite(signal).all() or np.max(signal) <= 0:
+                raise ValueError(f"{label}: сигнал с индексом {pair_index} содержит NaN/inf "
+                                 "или не имеет положительного максимума.")
+            selected.append((label, pair_index, signal))
+            continue
         for row_idx, signal in enumerate(signals):
             if np.isfinite(signal).all() and np.max(signal) > 0:
                 selected.append((label, row_idx, signal))
@@ -145,7 +157,7 @@ def plot_signal_pair(neutron_signals, gamma_signals, dt_ns):
     for label, row_idx, signal in selected:
         time_ns = np.arange(signal.size) * dt_ns
         ax.plot(time_ns, signal / np.max(signal), label=label)
-        print(f"График: {label}, строка CSV {row_idx + 1}.")
+        print(f"График: {label}, индекс {row_idx}, строка CSV {row_idx + 1}.")
     ax.set_xlabel("Время, нс")
     ax.set_ylabel("Нормированная амплитуда, A / Amax")
     ax.set_title("Профили нейтронного и гамма-сигналов")
@@ -161,6 +173,8 @@ def main():
     parser.add_argument("--neutrons", type=Path, help="CSV нейтронных сигналов")
     parser.add_argument("--gammas", type=Path, help="CSV гамма-сигналов")
     parser.add_argument("--dt-ns", type=float, help="Шаг между отсчётами в нс (явно для обоих файлов)")
+    parser.add_argument("--pair-index", type=int,
+                        help="Индекс сигнала в обоих файлах, с нуля; иначе запросить ввод")
     parser.add_argument("--metadata-columns", type=int, choices=(0, 2), default=2,
                         help="Число последних служебных столбцов: 2 (энергия, PSD) или 0")
     args = parser.parse_args()
@@ -182,7 +196,12 @@ def main():
         for label, path, signals in [("Нейтроны", neutron_path, neutron_signals),
                                      ("Гамма-кванты", gamma_path, gamma_signals)]:
             print_report(label, path, signals, analyze_signals(signals, dt_ns))
-        plot_signal_pair(neutron_signals, gamma_signals, dt_ns)
+        pair_index = args.pair_index
+        if pair_index is None:
+            index_text = input("Индекс пары для графика (с нуля; Enter — автоматический выбор): ").strip()
+            if index_text:
+                pair_index = int(index_text)
+        plot_signal_pair(neutron_signals, gamma_signals, dt_ns, pair_index)
     except (ValueError, OSError, pd.errors.ParserError, EOFError) as exc:
         parser.exit(1, f"Ошибка: {exc}\n")
 
