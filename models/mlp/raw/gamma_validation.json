@@ -1,5 +1,5 @@
 {
-  "evaluated_at_utc": "2026-11-19T13:03:10.467905+00:00",
+  "evaluated_at_utc": "2026-11-19T13:20:51.402723+00:00",
   "model_path": "C:\\Users\\User\\PycharmProjects\\CAEN_ai_era\\models\\mlp\\raw\\model_mlp.joblib",
   "model_sha256": "966494911660d4951c97b03edfc0d3a2b94758749702032619aa1accc9b734d5",
   "gamma_csv_path": "C:\\CAEN_data\\KIS_NRD_sniip_plastiki\\DAQ\\PSGN9_207Bi_300sec_730V\\UNFILTERED\\Data_CH0@DT5730SB_14307_PSGN9_207Bi_300sec_730V.CSV",
