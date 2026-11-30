@@ -102,13 +102,10 @@ def energy_calibration(ch, ch_err, E, ax=None, label="Калибровка", col
         fig, ax = plt.subplots(figsize=(12, 8))
     else:
         fig = ax.figure
-    ax.errorbar(ch, E, xerr=ch_err, fmt="o", color=color, ecolor=color, capsize=3,
-                label=f"{label}: точки")
+    ax.errorbar(ch, E, xerr=ch_err, fmt="o", color=color, ecolor=color, capsize=3)
     ch_fit = np.linspace(ch.min() * 0.95, ch.max() * 1.05, 200)
-    quality = (f"χ² = {chi2:.4g}; ndof = {ndof}; χ²/ndof = {chi2 / ndof:.4g}"
-               if valid else f"χ² не определён: {calibration['chi2_reason']}")
     ax.plot(ch_fit, linear_model([k, b], ch_fit), color=color, linewidth=2,
-            label=f"{label}\nk = {k:.5f} ± {dk:.5f}; b = {b:.3f} ± {db:.3f}\n{quality}")
+            label=label)
     ax.set(xlabel="Канал спектрометра", ylabel="Энергия комптоновского края, кэВ", title="Энергетическая калибровка")
     ax.legend()
     fig.tight_layout()
@@ -163,13 +160,15 @@ def calibrate_file(input_path, detector=None, confirm_source=None, ax=None, colo
         raise ValueError("Имя источника не подходит для имени выходного файла.")
     peak_mean = [peak["channel"] for peak in peaks]
     peak_mean_delta = [peak["channel_std_error"] for peak in peaks]
+    print(f"\nВходной JSON: {input_path.resolve()}")
+    print(f"Детектор: {detector}; источники: {declared_source}")
     print("Соответствие: каналы по возрастанию -> фиксированные энергии:")
     for peak, energy in zip(peaks, en_mean):
         print(f"  {peak['channel']:.6g} ± {peak['channel_std_error']:.6g} -> {energy} кэВ"
               f"  [{peak.get('source', declared_source)}; {peak.get('peak_label', '')}]")
     fig, calibration = energy_calibration(
         peak_mean, peak_mean_delta, en_mean, ax=ax, color=color,
-        label=f"{detector}; {declared_source}; {input_path.stem}")
+        label=f"{detector}; {declared_source}")
     result = {
         "schema_version": 1, "artifact_type": "energy_calibration",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -191,6 +190,11 @@ def calibrate_file(input_path, detector=None, confirm_source=None, ax=None, colo
         stream.write(payload)
     print(f"k = {result['k']:.6g} ± {result['k_std_error']:.6g} кэВ/канал (1 sigma)")
     print(f"b = {result['b']:.6g} ± {result['b_std_error']:.6g} кэВ (1 sigma)")
+    if result["chi2_status"] == "defined":
+        print(f"χ² = {result['chi2']:.6g}; ndof = {result['ndof']}; "
+              f"χ²/ndof = {result['chi2_reduced']:.6g}")
+    else:
+        print(f"χ² не определён: {result['chi2_reason']}; ndof = {result['ndof']}")
     print("Калибровка сохранена:", output_path.resolve())
     return fig, output_path, result
 
