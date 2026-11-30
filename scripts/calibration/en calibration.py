@@ -106,8 +106,13 @@ def energy_calibration(ch, ch_err, E, ax=None, label="Калибровка", col
     ch_fit = np.linspace(ch.min() * 0.95, ch.max() * 1.05, 200)
     ax.plot(ch_fit, linear_model([k, b], ch_fit), color=color, linewidth=2,
             label=label)
-    ax.set(xlabel="Канал спектрометра", ylabel="Энергия комптоновского края, кэВ", title="Энергетическая калибровка")
-    ax.legend()
+    ax.set_xlabel("Номер канала края комптоновского рассеяния", fontsize=16)
+    ax.set_ylabel("Энергия края комптоновского рассеяния, кэВ", fontsize=16)
+    ax.set_title("Энергетическая калибровка", fontsize=18)
+    ax.tick_params(axis="both", labelsize=14)
+    ax.set_axisbelow(True)
+    ax.grid(True, linestyle="--", linewidth=0.7, alpha=0.5)
+    ax.legend(fontsize=14)
     fig.tight_layout()
     return fig, calibration
 
