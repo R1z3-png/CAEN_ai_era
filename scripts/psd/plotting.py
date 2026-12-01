@@ -29,6 +29,7 @@ def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
     x, psd = np.asarray(x, dtype=float), np.asarray(psd, dtype=float)
     if x.ndim != 1 or x.shape != psd.shape:
         raise ValueError("Expected aligned one-dimensional x and PSD")
+    show_selection = selected is not None
     if selected is None:
         selected = np.zeros(len(x), dtype=bool)
     selected = np.asarray(selected)
@@ -50,13 +51,15 @@ def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
     ax.figure.colorbar(mesh, ax=ax, label="Events per bin (log)" if log else "Events per bin")
     # Bin the selected layer too: memory and rendering cost do not scale with event count.
     chosen, _, _ = np.histogram2d(x[valid & selected], psd[valid & selected], bins=(xe, ye))
-    ix, iy = np.nonzero(chosen)
-    selected_events(ax, (xe[ix]+xe[ix+1])/2, (ye[iy]+ye[iy+1])/2, np.ones(len(ix), dtype=bool), s=6,
-               facecolors="none", edgecolors="cyan", linewidths=.6,
-               label="Bins containing window events")
+    if show_selection:
+        ix, iy = np.nonzero(chosen)
+        selected_events(ax, (xe[ix]+xe[ix+1])/2, (ye[iy]+ye[iy+1])/2, np.ones(len(ix), dtype=bool), s=6,
+                   facecolors="none", edgecolors="cyan", linewidths=.6,
+                   label="Bins containing window events")
     ax.set(xlabel=xlabel, ylabel="PSD = Q_short / Q_long", title="PSD distribution",
            xlim=(xe[0], xe[-1]), ylim=(ye[0], ye[-1]))
-    ax.legend()
+    if show_selection:
+        ax.legend()
     return ax.figure, ax, counts, chosen, int(valid.sum()) - int(counts.sum())
 
 

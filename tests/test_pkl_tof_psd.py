@@ -67,6 +67,19 @@ class PKLTests(unittest.TestCase):
         np.testing.assert_array_equal(ax.get_ylim(), [0, 1])
         self.assertEqual(psd[-1], 10000.)
 
+    def test_window_only_histogram_and_empty_window(self):
+        events = label_window(prepare_events(fixture()), 0, 2)
+        for left, right, expected in [(0, 2, 3), (20, 30, 0)]:
+            label_window(events, left, right)
+            mask = events.in_tof_window.to_numpy()
+            _, ax, counts, chosen, outside = plotting.psd_histogram(
+                events.Q_long.to_numpy()[mask], events.PSD.to_numpy()[mask],
+                ranges=((0, 3), (-1, 2)))
+            self.assertEqual(counts.sum(), expected)
+            self.assertEqual(chosen.sum(), 0)
+            self.assertIsNone(ax.get_legend())
+            self.assertEqual(len(events), 8)
+
     def test_validation(self):
         for bad in [[], fixture().drop(columns="tof_ch2")]:
             with self.assertRaises(ValueError): prepare_events(bad)
