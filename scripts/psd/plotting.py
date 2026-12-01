@@ -63,6 +63,30 @@ def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
     return ax.figure, ax, counts, chosen, int(valid.sum()) - int(counts.sum())
 
 
+
+def psd_counts_histogram(psd, *, bins=400, value_range=(0.0, 1.0),
+                         title="Распределение PSD", ax=None):
+    """Raw event counts versus PSD; display range never filters the source data.
+
+    Returns figure, axes, counts, edges, and finite events outside the view.
+    Use the same bins and range before and after time selection for comparison.
+    """
+    psd = np.asarray(psd, dtype=float)
+    if psd.ndim != 1:
+        raise ValueError("Expected one-dimensional PSD")
+    finite = psd[np.isfinite(psd)]
+    counts, edges = np.histogram(finite, bins=bins, range=value_range)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(10, 5))
+    ax.stairs(counts, edges, color="tab:blue")
+    ax.set(xlabel="PSD = Q_short / Q_long", ylabel="Число событий",
+           title=title, xlim=(edges[0], edges[-1]))
+    ax.set_ylim(bottom=0)
+    ax.grid(alpha=.3)
+    ax.figure.tight_layout()
+    return ax.figure, ax, counts, edges, len(finite) - int(counts.sum())
+
+
 def selected_events(ax, x, psd, selected, **style):
     x, psd, selected = np.asarray(x), np.asarray(psd), np.asarray(selected)
     if x.ndim != 1 or x.shape != psd.shape or selected.shape != x.shape or selected.dtype != np.bool_:

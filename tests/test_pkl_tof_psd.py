@@ -80,6 +80,23 @@ class PKLTests(unittest.TestCase):
             self.assertIsNone(ax.get_legend())
             self.assertEqual(len(events), 8)
 
+    def test_psd_count_histogram_before_after_and_empty(self):
+        psd = np.array([0., .25, .5, 1., -1., 2., np.nan, np.inf])
+        _, ax, before, edges, outside = plotting.psd_counts_histogram(psd, bins=4)
+        np.testing.assert_array_equal(before, [1, 1, 1, 1])
+        self.assertEqual(outside, 2)
+        self.assertEqual(ax.get_ylabel(), "Число событий")
+        for selected, expected in [(np.array([True, False, True, True, False, False, False, False]), 3),
+                                   (np.zeros(len(psd), dtype=bool), 0)]:
+            _, _, after, after_edges, _ = plotting.psd_counts_histogram(psd[selected], bins=4)
+            self.assertEqual(after.sum(), expected)
+            np.testing.assert_array_equal(after_edges, edges)
+        for name in ["pkl_tof_psd", "classic_2_window"]:
+            notebook=json.loads((ROOT/f"notebooks/processing/{name}.ipynb").read_text(encoding="utf-8"))
+            calls=["".join(c["source"]) for c in notebook["cells"] if c["cell_type"]=="code"
+                   and "plotting.psd_counts_histogram(" in "".join(c["source"])]
+            self.assertEqual(len(calls), 2)
+
     def test_validation(self):
         for bad in [[], fixture().drop(columns="tof_ch2")]:
             with self.assertRaises(ValueError): prepare_events(bad)
