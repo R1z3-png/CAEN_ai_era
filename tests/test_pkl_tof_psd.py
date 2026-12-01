@@ -1,0 +1,74 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from scripts.psd.pkl_events import prepare_events, label_window
+from scripts.psd import plotting
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def fixture():
+    return pd.DataFrame({"samples_ch1": [np.arange(5.) for _ in range(8)],
+        "qdc_lg_ch1": [2, 2, 2, 2, 2, 0, np.inf, 2],
+        "qdc_sg_ch1": [1, 1, -1, 3, 1, 1, 1, 1],
+        "tof_ch2": np.array([-1, 0, 1, 2, 3, 1, 1, np.nan])*1e-9,
+        "tofE_ch2": np.ones(8)}, index=[4]*8)
+
+
+class PKLTests(unittest.TestCase):
+    def tearDown(self):
+        plt.close("all")
+
+    def test_identity_boundaries_invalid_and_empty(self):
+        original = fixture()
+        events = prepare_events(original)
+        label_window(events, 0, 2)
+        self.assertEqual(events.class_label.tolist(), [0,1,1,1,0,1,1,0])
+        self.assertEqual(events.event_id.tolist(), list(range(8)))
+        self.assertIs(events.samples_ch1.iloc[0], original.samples_ch1.iloc[0])
+        np.testing.assert_allclose(events.PSD.iloc[:4], [.5,.5,-.5,1.5])
+        self.assertTrue(events.PSD.iloc[5:7].isna().all())
+        self.assertFalse(events.valid_tof.iloc[-1])
+        label_window(events, 20, 30)
+        self.assertEqual(events.class_label.sum(), 0)
+        for bounds in [(2,2), (3,1), (np.nan,2)]:
+            with self.assertRaises(ValueError): label_window(events,*bounds)
+
+    def test_histograms(self):
+        e=label_window(prepare_events(fixture()), 0, 2)
+        _,_,c,_,outside=plotting.time_histogram(e.tof_ns,bins=8)
+        self.assertEqual(c.sum(),7)
+        self.assertEqual(outside,0)
+        _,_,c,chosen,outside=plotting.psd_histogram(e.Q_long,e.PSD,selected=e.in_tof_window)
+        self.assertEqual(c.sum(),6)
+        self.assertEqual(chosen.sum(),3)
+        _,_,c,chosen,outside=plotting.psd_histogram(e.Q_long,e.PSD,selected=e.in_tof_window,
+            ranges=((1,3),(0,1)))
+        self.assertEqual(c.sum(),4)
+        self.assertEqual(outside,2)
+        plotting.classic_density(e.Q_long[e.valid_psd],e.PSD[e.valid_psd],.5,"Q")
+
+    def test_validation(self):
+        for bad in [[], fixture().drop(columns="tof_ch2")]:
+            with self.assertRaises(ValueError): prepare_events(bad)
+        bad=fixture(); bad["qdc_lg_ch1"]="oops"
+        with self.assertRaisesRegex(ValueError,"qdc_lg_ch1"): prepare_events(bad)
+
+    def test_notebook_in_clean_namespace(self):
+        notebook=json.loads((ROOT/"notebooks/processing/pkl_tof_psd.ipynb").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as folder:
+            path=Path(folder)/"events.pkl"; fixture().to_pickle(path)
+            with patch("tkinter.Tk"), patch("tkinter.filedialog.askopenfilename",return_value=str(path)), patch("matplotlib.pyplot.show"):
+                namespace={}
+                for i,cell in enumerate(notebook["cells"]):
+                    if cell["cell_type"]=="code":
+                        exec(compile("".join(cell["source"]),f"cell {i}","exec"),namespace)
+                self.assertEqual(len(namespace["events_df"]),8)
+                self.assertIn("class_label",namespace["events_df"])

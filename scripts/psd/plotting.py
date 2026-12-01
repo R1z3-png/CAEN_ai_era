@@ -1,0 +1,151 @@
+"""Shared, side-effect-free event visualizations."""
+import numpy as np
+import matplotlib.pyplot as plt
+from matplotlib.colors import LogNorm
+
+
+def time_histogram(times, *, bins=512, value_range=None, window=None,
+                   xlabel="TOF, ns", ylabel="Event count", title="TOF", ax=None):
+    times = np.asarray(times, dtype=float)
+    if times.ndim != 1:
+        raise ValueError("Expected one-dimensional times")
+    finite = times[np.isfinite(times)]
+    counts, edges = np.histogram(finite, bins=bins, range=value_range)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(10, 6))
+    ax.stairs(counts, edges, color="black")
+    if window is not None:
+        ax.axvspan(*window, color="tab:blue", alpha=.25, label=f"Window {window}")
+        for bound in window:
+            ax.axvline(bound, color="tab:blue", ls="--")
+        ax.legend()
+    ax.set(xlabel=xlabel, ylabel=ylabel, title=title)
+    ax.grid(alpha=.3)
+    return ax.figure, ax, counts, edges, len(finite) - int(counts.sum())
+
+
+def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
+                  kind="histogram", log=True, xlabel="Q_long, a.u.", ax=None):
+    x, psd = np.asarray(x, dtype=float), np.asarray(psd, dtype=float)
+    if x.ndim != 1 or x.shape != psd.shape:
+        raise ValueError("Expected aligned one-dimensional x and PSD")
+    if selected is None:
+        selected = np.zeros(len(x), dtype=bool)
+    selected = np.asarray(selected)
+    if selected.dtype != np.bool_ or selected.shape != x.shape:
+        raise ValueError("Expected aligned boolean selection")
+    if kind == "hexbin":
+        if ax is None:
+            _, ax = plt.subplots(figsize=(10, 6))
+        mesh = ax.hexbin(x, psd, gridsize=600, cmap="magma", mincnt=1, bins="log")
+        ax.figure.colorbar(mesh, ax=ax, pad=.02).set_label("Плотность событий (log)")
+        return ax.figure, ax, mesh
+    valid = np.isfinite(x) & np.isfinite(psd)
+    counts, xe, ye = np.histogram2d(x[valid], psd[valid], bins=bins, range=ranges)
+    if ax is None:
+        _, ax = plt.subplots(figsize=(10, 6))
+    vmax = max(2, counts.max())
+    mesh = ax.pcolormesh(xe, ye, np.ma.masked_equal(counts.T, 0), cmap="magma",
+                         norm=LogNorm(vmin=1, vmax=vmax) if log else None)
+    ax.figure.colorbar(mesh, ax=ax, label="Events per bin (log)" if log else "Events per bin")
+    # Bin the selected layer too: memory and rendering cost do not scale with event count.
+    chosen, _, _ = np.histogram2d(x[valid & selected], psd[valid & selected], bins=(xe, ye))
+    ix, iy = np.nonzero(chosen)
+    selected_events(ax, (xe[ix]+xe[ix+1])/2, (ye[iy]+ye[iy+1])/2, np.ones(len(ix), dtype=bool), s=6,
+               facecolors="none", edgecolors="cyan", linewidths=.6,
+               label="Bins containing window events")
+    ax.set(xlabel=xlabel, ylabel="PSD = Q_short / Q_long", title="PSD distribution",
+           xlim=(xe[0], xe[-1]), ylim=(ye[0], ye[-1]))
+    ax.legend()
+    return ax.figure, ax, counts, chosen, int(valid.sum()) - int(counts.sum())
+
+
+def selected_events(ax, x, psd, selected, **style):
+    x, psd, selected = np.asarray(x), np.asarray(psd), np.asarray(selected)
+    if x.ndim != 1 or x.shape != psd.shape or selected.shape != x.shape or selected.dtype != np.bool_:
+        raise ValueError("Expected aligned arrays and boolean mask")
+    return ax.scatter(x[selected], psd[selected], **style)
+
+
+def waveforms(signals, event_ids):
+    fig, ax = plt.subplots(figsize=(10, 5))
+    for signal, event_id in zip(signals, event_ids):
+        ax.plot(np.arange(len(signal)), signal, label=f"Event {event_id}")
+    ax.set(xlabel="Sample index", ylabel="Signal amplitude, a.u.", title="Waveforms")
+    if len(event_ids):
+        ax.legend()
+    return fig, ax
+
+
+def fit_preview(PSD, x_smooth, popt, fit_valley_val, gaussian, double_gaussian):
+    a1, mu1, sigma1, a2, mu2, sigma2 = popt
+    fig, ax = plt.subplots(figsize=(10, 6))
+    ax.hist(PSD, bins=1000, alpha=0.35, color="gray", label="PSD")
+    ax.plot(x_smooth, double_gaussian(x_smooth, *popt), "r-", lw=2, label="Двойная гауссиана")
+    ax.plot(x_smooth, gaussian(x_smooth, a1, mu1, sigma1), "b--", label=f"Пик 1 μ={mu1:.4f}")
+    ax.plot(x_smooth, gaussian(x_smooth, a2, mu2, sigma2), "g--", label=f"Пик 2 μ={mu2:.4f}")
+    ax.axvline(fit_valley_val, color="black", ls="-", label=f"Граница={fit_valley_val:.4f}")
+    ax.set(xlabel="PSD", ylabel="Число событий", title="Проверка аппроксимации PSD")
+    ax.grid(alpha=0.3); ax.legend(); fig.tight_layout();
+    return fig, ax
+
+def normalized_histogram(ax, bin_centers, hist_vals_norm, x_smooth, fit_curve, left_peak, right_peak, right):
+    ax.plot(bin_centers, hist_vals_norm, 'o', color='gray', markersize=3,
+            label='Исходные данные')
+    if right:
+        ax.fill_between(x_smooth, 0, fit_curve, where=(x_smooth > 3),
+                        color='green', alpha=0.35, interpolate=True,
+                        label='данные для обучения')
+        ax.set_xlabel('Ksigma_n')
+    else:
+        ax.fill_between(x_smooth, 0, fit_curve, where=(x_smooth < -3),
+                        color='blue', alpha=0.35, interpolate=True,
+                        label='данные для обучения')
+        ax.set_xlabel('Ksigma_y')
+    ax.plot(x_smooth, left_peak, 'b--', linewidth=2, label='Левый пик, аппроксимация')
+    ax.plot(x_smooth, right_peak, 'g--', linewidth=2, label='Правый пик, аппроксимация')
+    ax.set_ylabel('Плотность'); ax.grid(True, alpha=0.3); ax.legend(loc='upper right')
+    return ax
+
+def normalized_panels():
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4))
+    axes[0].set_title('Левый пик: Ksigma от правого центра')
+    axes[1].set_title('Правый пик: Ksigma от левого центра')
+    fig.tight_layout();
+    return fig, axes
+
+def classic_density(Energies, PSD, psd_border, energy_axis_label):
+    fig, ax, hex_collection = psd_histogram(Energies, PSD, kind="hexbin",
+                                              xlabel=energy_axis_label)
+    ax.axhline(psd_border, color="red", ls="--", lw=1.5, label="PSD boundary")
+    ax.set(xlabel=energy_axis_label, ylabel="PSD", title="Плотность PSD с энергетической калибровкой")
+    ax.grid(alpha=0.3); ax.legend(); fig.tight_layout()
+    print("Используемая cmap:", hex_collection.get_cmap().name)
+
+    return fig, ax, hex_collection
+
+def classic_time_selection(delta_t_counts, delta_t_edges_ns, delta_t_left, delta_t_right, Energies, PSD, psd_time_interval_mask, psd_border, hex_collection, energy_axis_label):
+    fig, (time_ax, psd_ax) = plt.subplots(1, 2, figsize=(16, 6))
+    time_histogram([], bins=delta_t_edges_ns, ax=time_ax, xlabel="ΔT, нс")
+    time_ax.stairs(delta_t_counts, delta_t_edges_ns, color="black")
+    time_ax.axvspan(delta_t_left, delta_t_right, color="tab:blue", alpha=0.25,
+                    label=f"Интервал [{delta_t_left:g}, {delta_t_right:g}] нс")
+    time_ax.set(xlabel="ΔT, нс",
+                ylabel="Число пар событий", title="Выбранный интервал ΔT")
+    time_ax.grid(alpha=0.3)
+    time_ax.legend()
+
+    selected_events(psd_ax, Energies, PSD, ~psd_time_interval_mask,
+                   s=3, color="lightgray", alpha=0.4, linewidths=0, label="Вне интервала ΔT")
+    selected_events(psd_ax, Energies, PSD, psd_time_interval_mask,
+                   s=5, color="tab:blue", alpha=1, linewidths=0, label="В интервале ΔT")
+    psd_ax.axhline(psd_border, color="red", ls="--", lw=1.5, label="PSD boundary")
+    # Та же область координат, что у диаграммы пункта 6, включая пустой отбор.
+    psd_ax.set_xlim(hex_collection.axes.get_xlim())
+    psd_ax.set_ylim(hex_collection.axes.get_ylim())
+    psd_ax.set(xlabel=energy_axis_label, ylabel="PSD", title="PSD–энергия: выделение по ΔT")
+    psd_ax.grid(alpha=0.3)
+    psd_ax.legend()
+    fig.tight_layout()
+
+    return fig, time_ax, psd_ax
