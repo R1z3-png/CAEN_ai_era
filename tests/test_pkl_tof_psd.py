@@ -55,6 +55,18 @@ class PKLTests(unittest.TestCase):
         self.assertEqual(outside,2)
         plotting.classic_density(e.Q_long[e.valid_psd],e.PSD[e.valid_psd],.5,"Q")
 
+    def test_explicit_bins_ignore_outliers_without_changing_events(self):
+        x = np.array([100., 200., 300000.])
+        psd = np.array([.6, .8, 10000.])
+        _, ax, counts, _, outside = plotting.psd_histogram(
+            x, psd, bins=(500, 400), ranges=((0, 15000), (0, 1)))
+        self.assertEqual(counts.shape, (500, 400))
+        self.assertEqual(counts.sum(), 2)
+        self.assertEqual(outside, 1)
+        np.testing.assert_array_equal(ax.get_xlim(), [0, 15000])
+        np.testing.assert_array_equal(ax.get_ylim(), [0, 1])
+        self.assertEqual(psd[-1], 10000.)
+
     def test_validation(self):
         for bad in [[], fixture().drop(columns="tof_ch2")]:
             with self.assertRaises(ValueError): prepare_events(bad)
