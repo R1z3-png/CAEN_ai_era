@@ -154,15 +154,16 @@ def plot_signal_pair(neutron_signals, gamma_signals, dt_ns, pair_index=None):
             return
 
     fig, ax = plt.subplots(figsize=(10, 6))
-    for label, row_idx, signal in selected:
+    for (label, row_idx, signal), color in zip(selected, ("blue", "red")):
         time_ns = np.arange(signal.size) * dt_ns
-        ax.plot(time_ns, signal / np.max(signal), label=label)
+        ax.plot(time_ns, signal / np.max(signal), label=label, color=color)
         print(f"График: {label}, индекс {row_idx}, строка CSV {row_idx + 1}.")
-    ax.set_xlabel("Время, нс")
-    ax.set_ylabel("Нормированная амплитуда, A / Amax")
-    ax.set_title("Профили нейтронного и гамма-сигналов")
+    ax.set_xlabel("Время, нс", fontsize=18)
+    ax.set_ylabel("Нормированная амплитуда, A / Amax", fontsize=18)
+    ax.set_title("Профили нейтронного и гамма-сигналов", fontsize=20)
+    ax.tick_params(axis="both", labelsize=16)
     ax.grid(True, alpha=0.35)
-    ax.legend()
+    ax.legend(fontsize=16)
     fig.tight_layout()
     plt.show()
 
