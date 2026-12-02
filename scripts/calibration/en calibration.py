@@ -163,6 +163,9 @@ def calibrate_file(input_path, detector=None, confirm_source=None, ax=None, colo
     source_filename = re.sub(r"[^A-Za-z0-9А-Яа-яЁё._-]+", "_", source_name).strip("._")
     if not source_filename:
         raise ValueError("Имя источника не подходит для имени выходного файла.")
+    detector_filename = re.sub(r"[^A-Za-z0-9А-Яа-яЁё._-]+", "_", detector).strip("._")
+    if not detector_filename:
+        raise ValueError("Название детектора не подходит для имени выходного файла.")
     peak_mean = [peak["channel"] for peak in peaks]
     peak_mean_delta = [peak["channel_std_error"] for peak in peaks]
     print(f"\nВходной JSON: {input_path.resolve()}")
@@ -188,7 +191,7 @@ def calibrate_file(input_path, detector=None, confirm_source=None, ax=None, colo
     }
     if scale["charge_to_channel"] is None:
         print("Q_min/Q_max неизвестны: калибровка применима к каналам. Для интегралов нужно согласовать шкалу заряда.")
-    output_path = input_path.parent / ("energy_calibration_" + source_filename + "_" +
+    output_path = input_path.parent / ("energy_calibration_" + detector_filename + "_" + source_filename + "_" +
                                        datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S_%fZ") + ".json")
     payload = json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False)
     with output_path.open("x", encoding="utf-8") as stream:
