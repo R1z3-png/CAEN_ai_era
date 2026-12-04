@@ -1,4 +1,4 @@
-"""Объединение CSV: заголовок есть только в первом выбранном файле."""
+"""Объединение CSV: заголовок есть в каждом файле, сохраняется только первый."""
 
 from pathlib import Path
 import tkinter as tk
@@ -6,7 +6,7 @@ from tkinter import filedialog, messagebox
 
 
 def merge_csv_files(file_paths):
-    """Последующие файлы без заголовка дописываются целиком, по порядку."""
+    """Заголовки последующих файлов пропускаются, данные добавляются по порядку."""
     paths = [Path(path) for path in file_paths]
     if not paths:
         raise ValueError("Не выбраны CSV-файлы.")
@@ -32,10 +32,9 @@ def merge_csv_files(file_paths):
             last_byte = b"\n"
             for index, path in enumerate(paths):
                 with path.open("rb") as source:
-                    chunk = source.read(1024 * 1024)
                     if index > 0:
-                        # BOM — признак кодировки файла, а не часть первой строки данных.
-                        chunk = chunk.removeprefix(b"\xef\xbb\xbf")
+                        source.readline()  # Заголовок уже сохранён из первого файла.
+                    chunk = source.read(1024 * 1024)
                     if chunk and last_byte not in (b"\n", b"\r"):
                         output.write(newline)
                     while chunk:
