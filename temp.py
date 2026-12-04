@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import tkinter as tk
-from tkinter import filedialog, messagebox
+from tkinter import filedialog, messagebox, simpledialog
 
 
 def merge_csv_files(file_paths):
@@ -51,13 +51,22 @@ def main():
     root = tk.Tk()
     root.withdraw()
     try:
-        file_paths = filedialog.askopenfilenames(
-            parent=root,
-            title="Выберите CSV для объединения (первый файл задаёт имя и заголовок)",
-            filetypes=[("CSV", "*.csv"), ("Все файлы", "*.*")],
+        file_count = simpledialog.askinteger(
+            "Количество файлов", "Сколько CSV-файлов объединить?",
+            parent=root, minvalue=1,
         )
-        if not file_paths:
+        if file_count is None:
             return
+        file_paths = []
+        for index in range(file_count):
+            path = filedialog.askopenfilename(
+                parent=root,
+                title=f"Выберите CSV-файл {index + 1} из {file_count}",
+                filetypes=[("CSV", "*.csv"), ("Все файлы", "*.*")],
+            )
+            if not path:
+                return
+            file_paths.append(path)
         try:
             output_path = merge_csv_files(file_paths)
         except (OSError, ValueError) as error:
