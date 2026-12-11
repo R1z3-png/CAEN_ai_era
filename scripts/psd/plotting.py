@@ -49,6 +49,35 @@ def tof_background_plots(counts, edges, neutron_window, gamma_window,
     return fig, shifted_fig
 
 
+def tof_window_plot(counts, edges, neutron_window, gamma_window):
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.stairs(counts, edges, color="black", label="Исходный спектр")
+    ax.axvspan(*neutron_window, color="tab:blue", alpha=0.25, label="Нейтронное окно")
+    ax.axvspan(*gamma_window, color="tab:orange", alpha=0.3, label="Гамма-окно")
+    ax.set(xlabel="ΔT, нс", ylabel="Число событий", title="Исходный спектр и выбранные окна")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    return fig, ax
+
+
+def tof_corrected_plot(counts, edges, *, shifted=False, fit_x=None, fit_y=None):
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.stairs(counts, edges, color="black", label="После вычитания фона")
+    ax.axhline(0, color="gray", linewidth=0.8)
+    if fit_x is not None and fit_y is not None:
+        ax.plot(fit_x, fit_y, color="tab:red", label="Гауссиана гамма-пика")
+    if shifted:
+        ax.axvline(0, color="tab:orange", linestyle="--", label="Центр гамма-пика")
+    ax.set(xlabel="ΔT − центр гамма-пика, нс" if shifted else "ΔT, нс",
+           ylabel="Число событий после вычитания фона",
+           title="Спектр после вычитания фона и сдвига" if shifted else "Спектр после вычитания фона")
+    ax.grid(alpha=0.3)
+    ax.legend()
+    fig.tight_layout()
+    return fig, ax
+
+
 def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
                   kind="histogram", log=True, xlabel="Q_long, a.u.", ax=None):
     x, psd = np.asarray(x, dtype=float), np.asarray(psd, dtype=float)
