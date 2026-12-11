@@ -91,10 +91,10 @@ def neutron_energy_plot(energy_edges_mev, counts):
     return fig, ax
 
 
-def normalized_neutron_comparison(energy_edges_mev, density, reference_energy_mev, reference_density):
+def normalized_neutron_comparison(energy_edges_mev, density, reference_edges_mev, reference_density):
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.stairs(density, energy_edges_mev, color="tab:blue", label="Измеренный спектр")
-    ax.plot(reference_energy_mev, reference_density, color="tab:orange", label="Эталон PuBe")
+    ax.stairs(reference_density, reference_edges_mev, color="tab:orange", label="Эталон PuBe")
     ax.axhline(0, color="gray", linewidth=0.8)
     ax.set(xlabel="Энергия нейтронов, МэВ", ylabel="Нормированная плотность, 1/МэВ",
            title="Сравнение нейтронного спектра с эталоном PuBe")
