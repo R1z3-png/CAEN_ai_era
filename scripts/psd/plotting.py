@@ -65,7 +65,7 @@ def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
 
 
 def psd_counts_histogram(psd, *, bins=400, value_range=(0.0, 1.0),
-                         title="Распределение PSD", ax=None):
+                         title="Распределение PSD", ax=None, color="tab:blue", label=None):
     """Raw event counts versus PSD; display range never filters the source data.
 
     Returns figure, axes, counts, edges, and finite events outside the view.
@@ -78,7 +78,7 @@ def psd_counts_histogram(psd, *, bins=400, value_range=(0.0, 1.0),
     counts, edges = np.histogram(finite, bins=bins, range=value_range)
     if ax is None:
         _, ax = plt.subplots(figsize=(10, 5))
-    ax.stairs(counts, edges, color="tab:blue")
+    ax.stairs(counts, edges, color=color, label=label)
     ax.set(xlabel="PSD = Q_short / Q_long", ylabel="Число событий",
            title=title, xlim=(edges[0], edges[-1]))
     ax.set_ylim(bottom=0)
