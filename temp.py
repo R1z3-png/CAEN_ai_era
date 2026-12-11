@@ -5,7 +5,7 @@ import tkinter as tk
 from tkinter import filedialog, messagebox, simpledialog
 
 
-def merge_csv_files(file_paths):
+def merge_csv_files(file_paths, output_path):
     """Заголовки последующих файлов пропускаются, данные добавляются по порядку."""
     paths = [Path(path) for path in file_paths]
     if not paths:
@@ -17,15 +17,8 @@ def merge_csv_files(file_paths):
     if not header:
         raise ValueError(f"Первый файл пуст: {first}")
     newline = b"\r\n" if header.endswith(b"\r\n") else b"\n"
-    suffix = 1
-    while True:
-        ending = "_merged" if suffix == 1 else f"_merged_{suffix}"
-        output_path = first.with_name(f"{first.stem}{ending}{first.suffix}")
-        try:
-            output = output_path.open("xb")
-            break
-        except FileExistsError:
-            suffix += 1
+    output_path = Path(output_path)
+    output = output_path.open("xb")
 
     try:
         with output:
@@ -67,8 +60,17 @@ def main():
             if not path:
                 return
             file_paths.append(path)
+        save_path = filedialog.asksaveasfilename(
+            parent=root,
+            title="Сохранить объединённый CSV",
+            defaultextension=".csv",
+            filetypes=[("CSV", "*.csv"), ("Все файлы", "*.*")],
+            confirmoverwrite=False,
+        )
+        if not save_path:
+            return
         try:
-            output_path = merge_csv_files(file_paths)
+            output_path = merge_csv_files(file_paths, save_path)
         except (OSError, ValueError) as error:
             messagebox.showerror("Ошибка объединения CSV", str(error), parent=root)
             return
