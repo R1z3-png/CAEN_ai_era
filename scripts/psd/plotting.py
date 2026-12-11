@@ -49,11 +49,13 @@ def tof_background_plots(counts, edges, neutron_window, gamma_window,
     return fig, shifted_fig
 
 
-def tof_window_plot(counts, edges, neutron_window, gamma_window):
+def tof_window_plot(counts, edges, neutron_window, gamma_window, *, background_window=None):
     fig, ax = plt.subplots(figsize=(10, 5))
     ax.stairs(counts, edges, color="black", label="Исходный спектр")
     ax.axvspan(*neutron_window, color="tab:blue", alpha=0.25, label="Нейтронное окно")
     ax.axvspan(*gamma_window, color="tab:orange", alpha=0.3, label="Гамма-окно")
+    if background_window is not None:
+        ax.axvspan(*background_window, color="tab:green", alpha=0.25, label="Окно фона")
     ax.set(xlabel="ΔT, нс", ylabel="Число событий", title="Исходный спектр и выбранные окна")
     ax.grid(alpha=0.3)
     ax.legend()
