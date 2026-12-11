@@ -78,6 +78,17 @@ def tof_corrected_plot(counts, edges, *, shifted=False, fit_x=None, fit_y=None):
     return fig, ax
 
 
+def neutron_energy_plot(energy_edges_mev, counts):
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.stairs(counts, energy_edges_mev, color="tab:blue")
+    ax.axhline(0, color="gray", linewidth=0.8)
+    ax.set(xlabel="Энергия нейтронов, МэВ", ylabel="Число событий после вычитания фона",
+           title="Энергетический спектр нейтронов")
+    ax.grid(alpha=0.3)
+    fig.tight_layout()
+    return fig, ax
+
+
 def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
                   kind="histogram", log=True, xlabel="Q_long, a.u.", ax=None):
     x, psd = np.asarray(x, dtype=float), np.asarray(psd, dtype=float)
