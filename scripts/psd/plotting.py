@@ -104,6 +104,41 @@ def normalized_neutron_comparison(energy_edges_mev, density, reference_edges_mev
     return fig, ax
 
 
+def classified_psd_hexbin(energy, psd, labels, *, gridsize=400, ranges=None):
+    """Show occupied hexagons in a fixed colour for each predicted class."""
+    from matplotlib.colors import ListedColormap
+    from matplotlib.patches import Patch
+
+    energy, psd, labels = np.asarray(energy, dtype=float), np.asarray(psd, dtype=float), np.asarray(labels)
+    if energy.ndim != 1 or energy.shape != psd.shape or energy.shape != labels.shape:
+        raise ValueError("Expected aligned one-dimensional energy, PSD and labels")
+    if not np.isin(labels, [0, 1]).all():
+        raise ValueError("Expected predicted labels 0 (gamma) and 1 (neutron)")
+    valid = np.isfinite(energy) & np.isfinite(psd)
+    if not valid.any():
+        raise ValueError("No finite energy and PSD values")
+    if not isinstance(gridsize, int) or isinstance(gridsize, bool) or gridsize <= 0:
+        raise ValueError("gridsize must be a positive integer")
+    requested_ranges = (None, None) if ranges is None else ranges
+    _, xe, ye = np.histogram2d(energy[valid], psd[valid], bins=(1, 1), range=requested_ranges)
+    inside = (valid & (energy >= xe[0]) & (energy <= xe[-1]) & (psd >= ye[0]) & (psd <= ye[-1]))
+    gamma_mask, neutron_mask = inside & (labels == 0), inside & (labels == 1)
+
+    fig, ax = plt.subplots(figsize=(10, 6))
+    red, blue = "#d51e1e", "#1b43df"
+    for selected, color in ((gamma_mask, red), (neutron_mask, blue)):
+        if selected.any():
+            ax.hexbin(energy[selected], psd[selected], gridsize=gridsize,
+                      extent=(xe[0], xe[-1], ye[0], ye[-1]), mincnt=1,
+                      cmap=ListedColormap([color]), linewidths=0)
+    ax.set(xlabel="Энергия, кэВ", ylabel="PSD", title="PSD по энергии: предсказанные классы")
+    ax.set_xlim(xe[0], xe[-1])
+    ax.set_ylim(ye[0], ye[-1])
+    ax.legend(handles=[Patch(color=red, label="Гамма (0)"), Patch(color=blue, label="Нейтрон (1)")])
+    fig.tight_layout()
+    return fig, ax, int(gamma_mask.sum()), int(neutron_mask.sum()), int(valid.sum()) - int(inside.sum())
+
+
 def psd_histogram(x, psd, *, selected=None, bins=(200, 200), ranges=None,
                   kind="histogram", log=True, xlabel="Q_long, a.u.", ax=None):
     x, psd = np.asarray(x, dtype=float), np.asarray(psd, dtype=float)
